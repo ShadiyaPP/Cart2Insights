@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart2Insights — Decoding E-Commerce Performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#FFFFFF;
+    --mint-50:#F2FAF4;
+    --mint-100:#E3F5E8;
+    --mint-200:#CBEBD4;
+    --green-300:#8FD3A4;
+    --green-400:#5FC17E;
+    --green-500:#3FAE68;
+    --green-600:#2E8F55;
+    --green-700:#256F44;
+    --ink:#152018;
+    --ink-soft:#57665C;
+    --line: rgba(46,143,85,0.16);
+    --shadow: 0 16px 40px rgba(46,143,85,0.12);
+    --radius: 16px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background: var(--white);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background: var(--green-300); color:var(--green-700); }
+  a{ color:inherit; }
+
+  h1,h2,h3,h4{ font-family:'Sora', sans-serif; margin:0; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  :focus-visible{ outline: 2px solid var(--green-600); outline-offset: 3px; }
+
+  .wrap{ max-width: 1040px; margin:0 auto; padding: 0 28px; position:relative; }
+  section{ padding: 88px 0; position:relative; }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:12.5px;
+    color: var(--green-700);
+    background: var(--mint-100);
+    padding: 6px 14px; border-radius:999px;
+    margin-bottom:18px;
+  }
+  .eyebrow i.dot{ width:6px; height:6px; border-radius:50%; background:var(--green-500); display:inline-block; }
+
+  h2{ font-weight:700; font-size:clamp(26px,3.6vw,38px); margin-bottom:16px; letter-spacing:-0.01em; }
+  p.lede{ max-width:620px; color:var(--ink-soft); font-size:16.5px; }
+
+  .reveal{ opacity:0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+  }
+
+  .blob{
+    position:absolute; border-radius:50%;
+    background: var(--mint-100);
+    z-index:-1;
+    animation: drift 14s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(18px,-22px) scale(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce){ .blob{ animation:none; } }
+
+  @keyframes float{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-10px); }
+  }
+  @media (prefers-reduced-motion: reduce){ .float-slow{ animation:none !important; } }
+
+  header.hero{ padding: 64px 0 40px; overflow:visible; }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items:center;
+  }
+  @media (max-width: 820px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .tag-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+  .tag-row span{
+    font-family:'JetBrains Mono'; font-size:12px; color:var(--green-700);
+    border:1px solid var(--mint-200); background:var(--mint-50);
+    padding:5px 12px; border-radius:999px;
+  }
+
+  h1{
+    font-weight:700; letter-spacing:-0.02em;
+    font-size:clamp(38px,6vw,64px); line-height:1.02;
+    margin-bottom:18px;
+  }
+  h1 .accent{ color:var(--green-500); }
+
+  .hero-copy p{ color:var(--ink-soft); font-size:17.5px; max-width:480px; margin:0 0 28px; }
+
+  .stat-row{ display:flex; gap:28px; flex-wrap:wrap; }
+  .stat-row b{ display:block; font-family:'Sora'; font-weight:700; font-size:22px; color:var(--green-700); }
+  .stat-row span{ font-size:12.5px; color:var(--ink-soft); }
+
+  .hero-art{ position:relative; }
+  .hero-art svg{ width:100%; height:auto; overflow:visible; }
+  .float-slow{ animation: float 6s ease-in-out infinite; }
+  .float-slow.d1{ animation-delay:.4s; }
+  .float-slow.d2{ animation-delay:1.1s; }
+  .float-slow.d3{ animation-delay:.8s; }
+
+  .draw{
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    animation: drawIn 1.6s ease forwards .3s;
+  }
+  @keyframes drawIn{ to{ stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion: reduce){ .draw{ stroke-dashoffset:0; animation:none; } }
+
+  .icon-box{
+    width:44px; height:44px; border-radius:12px;
+    background: var(--mint-100);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--green-600);
+    margin-bottom:14px;
+    transition: transform .25s ease, background .25s ease, color .25s ease;
+  }
+  .card:hover .icon-box{ background: var(--green-500); color:var(--white); transform: translateY(-2px); }
+
+  .card{
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card:hover{ transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--green-300); }
+  .card h3{ font-size:17px; font-weight:600; margin-bottom:8px; }
+  .card p{ font-size:13.5px; color:var(--ink-soft); margin:0; }
+
+  .grid-2{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:30px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:30px; }
+  @media (max-width:820px){ .grid-3{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid-2,.grid-3{ grid-template-columns:1fr; } }
+
+  section#dataset{ background: var(--mint-50); border-radius:32px; }
+
+  .timeline{ position:relative; margin-top:44px; padding-left:56px; }
+  .timeline::before{
+    content:""; position:absolute; left:19px; top:4px; bottom:4px; width:3px;
+    border-radius:3px;
+    background: linear-gradient(to bottom, var(--green-500) 0%, var(--green-500) var(--fill,0%), var(--mint-200) var(--fill,0%), var(--mint-200) 100%);
+  }
+
+  .stop{ position:relative; margin-bottom:4px; border-bottom:1px dashed var(--line); }
+  .stop:last-child{ border-bottom:none; }
+
+  .stop-head{
+    display:flex; align-items:center; gap:16px; width:100%;
+    background:none; border:none; text-align:left; cursor:pointer;
+    padding:18px 8px 18px 0; font:inherit; color:inherit;
+  }
+  .stop-num{
+    position:absolute; left:-56px; top:16px; width:40px; height:40px; border-radius:50%;
+    border:2px solid var(--mint-200); background:var(--white);
+    display:flex; align-items:center; justify-content:center; color:var(--green-600);
+    flex-shrink:0; transition: border-color .3s ease, background .3s ease, color .3s ease, transform .3s ease;
+  }
+  .stop.done .stop-num{ background:var(--green-500); border-color:var(--green-500); color:var(--white); transform:scale(1.06); }
+
+  .stop-title{ font-family:'Sora'; font-weight:600; font-size:18.5px; }
+  .stop-tag{ font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-soft); margin-left:auto; white-space:nowrap; }
+  .chevron{ color:var(--green-600); transition: transform .25s ease; display:flex; }
+  .stop[aria-expanded="true"] .chevron{ transform: rotate(90deg); }
+
+  .stop-body{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .stop-body-inner{ padding:0 8px 24px 0; font-size:14.5px; color:var(--ink-soft); max-width:620px; }
+  .stop-body ul{ margin:10px 0 0; padding-left:18px; }
+  .stop-body li{ margin-bottom:4px; }
+
+  .qc-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 22px; position:relative; overflow:hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .qc-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+  .qc-card::before{
+    content:""; position:absolute; top:-30px; right:-30px; width:90px; height:90px;
+    border-radius:50%; background:var(--mint-100); z-index:0;
+  }
+  .qc-card > *{ position:relative; z-index:1; }
+  .qc-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono'; font-size:11px; color:var(--green-700);
+    background:var(--mint-100); padding:4px 10px; border-radius:999px; margin-bottom:14px;
+  }
+  .qc-card h3{ font-size:20px; font-weight:600; margin-bottom:10px; }
+  .qc-q{ font-size:14px; margin-bottom:16px; color:var(--ink); }
+  .qc-meta div{ font-size:12.5px; color:var(--ink-soft); margin-bottom:6px; }
+  .qc-meta b{ color:var(--ink); font-family:'JetBrains Mono'; font-weight:500; }
+
+  .scan-tile{
+    border:1px solid var(--line); border-radius:var(--radius); background:var(--white); padding:20px;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .scan-tile:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+  .bars{ display:flex; align-items:flex-end; gap:5px; height:40px; margin-bottom:14px; }
+  .bars i{ display:block; width:9px; border-radius:3px 3px 0 0; background:var(--green-400); transform-origin:bottom; transform:scaleY(0); transition:transform .6s ease; }
+  .scan-tile.in-view .bars i{ transform:scaleY(1); }
+  .bars i:nth-child(2){ transition-delay:.08s; } .bars i:nth-child(3){ transition-delay:.16s; } .bars i:nth-child(4){ transition-delay:.24s; }
+  .scan-tile h4{ font-size:16px; font-weight:600; margin:0 0 10px; }
+  .scan-tile ul{ margin:0; padding-left:16px; font-size:13px; color:var(--ink-soft); }
+  .scan-tile li{ margin-bottom:3px; }
+
+  .chain{ display:flex; margin-top:32px; flex-wrap:wrap; gap:0; }
+  .chain-step{
+    flex:1 1 200px; border:1px solid var(--line); padding:20px; background:var(--white);
+    border-radius:var(--radius);
+  }
+  .chain-arrow{ display:flex; align-items:center; justify-content:center; padding:0 10px; color:var(--green-500); }
+  @media (max-width:700px){
+    .chain{ flex-direction:column; gap:0; }
+    .chain-arrow{ transform:rotate(90deg); padding:8px 0; }
+  }
+  .chain-step .icon-box{ margin-bottom:12px; }
+  .chain-step h4{ font-size:15px; font-weight:600; margin:0 0 6px; }
+  .chain-step p{ margin:0; font-size:13.5px; color:var(--ink-soft); }
+
+  .example-card{
+    margin-top:22px; border-left:3px solid var(--green-500); border-radius:0 var(--radius) var(--radius) 0;
+    padding:14px 20px; background:var(--mint-50); font-size:14px; color:var(--ink-soft);
+  }
+  .example-card b{ color:var(--ink); }
+
+  .stack{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .stack span{
+    font-family:'JetBrains Mono'; font-size:12px; color:var(--green-700);
+    border:1px solid var(--mint-200); background:var(--mint-50); padding:6px 14px; border-radius:999px;
+  }
+
+  footer{
+    padding:48px 0 60px; display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:16px; font-size:12.5px; color:var(--ink-soft); border-top:1px solid var(--line);
+  }
+  .footer-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'Sora'; font-weight:600; font-size:12.5px; color:var(--green-700);
+    background:var(--mint-100); padding:6px 14px; border-radius:999px;
+  }
+
+  .table-name{ font-weight:600; margin-bottom:2px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="blob" style="width:340px;height:340px; top:-120px; right:-140px;"></div>
+    <div class="blob" style="width:220px;height:220px; bottom:-60px; left:-100px; animation-delay:2s;"></div>
+
+    <div class="hero-grid">
+      <div>
+        <div class="tag-row">
+          <span>9 tables</span><span>11-step pipeline</span><span>SQL + Streamlit</span>
+        </div>
+        <h1>Cart<span class="accent">2</span>Insights</h1>
+        <div class="hero-copy">
+          <p>Raw e-commerce data — orders, payments, sellers, reviews — cleaned, warehoused in SQL, statistically tested, and delivered as a live dashboard.</p>
+        </div>
+        <div class="stat-row">
+          <div><b>9</b><span>relational tables</span></div>
+          <div><b>11</b><span>pipeline stages</span></div>
+          <div><b>3</b><span>hypothesis tests</span></div>
+          <div><b>6</b><span>dashboard sections</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 300" fill="none">
+          <circle cx="300" cy="60" r="70" fill="#F2FAF4"/>
+          <g class="float-slow d1">
+            <rect x="34" y="30" width="46" height="36" rx="6" fill="#E3F5E8" stroke="#5FC17E" stroke-width="2"/>
+            <path d="M42 46h30" stroke="#3FAE68" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="float-slow d2">
+            <rect x="96" y="14" width="40" height="32" rx="6" fill="#E3F5E8" stroke="#5FC17E" stroke-width="2"/>
+            <path d="M103 30h26" stroke="#3FAE68" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <path class="draw" d="M120 60 C 160 20, 210 20, 250 55" stroke="#8FD3A4" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8" fill="none"/>
+          <path d="M242 46 l10 9 l-13 4" stroke="#3FAE68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <g class="float-slow d3">
+            <rect x="252" y="20" width="76" height="66" rx="10" fill="#FFFFFF" stroke="#2E8F55" stroke-width="2"/>
+            <rect x="266" y="58" width="8" height="18" rx="2" fill="#8FD3A4"/>
+            <rect x="279" y="48" width="8" height="28" rx="2" fill="#5FC17E"/>
+            <rect x="292" y="38" width="8" height="38" rx="2" fill="#3FAE68"/>
+            <rect x="305" y="30" width="8" height="46" rx="2" fill="#2E8F55"/>
+          </g>
+
+          <g stroke="#2E8F55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M40 150 h190 l-14 78 a10 10 0 0 1 -10 8 h-140 a10 10 0 0 1 -10 -8 z" fill="#F2FAF4"/>
+            <path d="M40 150 l-16 -34 h-20" />
+            <path d="M78 150 c0 -34 14 -54 42 -54 s42 20 42 54" />
+          </g>
+          <circle cx="100" cy="256" r="14" fill="#FFFFFF" stroke="#2E8F55" stroke-width="2.5"/>
+          <circle cx="192" cy="256" r="14" fill="#FFFFFF" stroke="#2E8F55" stroke-width="2.5"/>
+
+          <g class="float-slow d1">
+            <rect x="66" y="168" width="30" height="26" rx="4" fill="#FFFFFF" stroke="#5FC17E" stroke-width="2"/>
+          </g>
+          <g class="float-slow d2">
+            <rect x="104" y="176" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#5FC17E" stroke-width="2"/>
+          </g>
+          <g class="float-slow d3">
+            <rect x="138" y="168" width="30" height="26" rx="4" fill="#FFFFFF" stroke="#5FC17E" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <section id="problem" class="reveal">
+    <div class="eyebrow"><i class="dot"></i>01 · THE BRIEF</div>
+    <h2>What are we actually shipping?</h2>
+    <p class="lede">Before touching a single row, the job is to understand the business behind the data: what decisions the company is trying to make, and which questions — about delivery, spending, sellers, and satisfaction — the analysis needs to answer on their behalf.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4z"/><path d="M4 8l2 12h12l2-12"/><path d="M9 12h6"/></svg></div>
+        <h3>Business context</h3>
+        <p>A marketplace connects customers, sellers, and delivery carriers. Every order carries a value, a timeline, and a satisfaction outcome — each one measurable and improvable.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h3>Key objectives</h3>
+        <p>Understand what drives revenue, where delivery breaks down, which sellers and categories perform best, and what actually moves a review score.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 6.9 18.2l1.9-5.8L4 8.8h6.1z"/></svg></div>
+        <h3>Questions to answer</h3>
+        <p>Does a late delivery hurt reviews? Do categories differ in average spend? Does payment method relate to order status?</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h3>What "done" looks like</h3>
+        <p>A clean SQL warehouse, three tested hypotheses with clear verdicts, and a live dashboard anyone can explore on demand.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="dataset" class="reveal">
+    <div class="wrap" style="padding:0 44px;">
+    <div class="eyebrow"><i class="dot"></i>02 · THE DATA</div>
+    <h2>Nine tables, one order lifecycle</h2>
+    <p class="lede">The dataset arrives as nine linked tables covering the full path a purchase takes. Step one is mapping the ER diagram: keys, relationships, and a data dictionary, before any cleaning begins.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+        <p class="table-name">Customers</p>
+        <p>Customer ID, ZIP prefix, city and state — linked to every order they've placed.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div>
+        <p class="table-name">Orders</p>
+        <p>Status, purchase timestamp, approval and delivery dates — the spine of the delivery analysis.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+        <p class="table-name">Order items</p>
+        <p>Line-level product, seller, price and freight — one order can span several sellers.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></div>
+        <p class="table-name">Payments</p>
+        <p>Payment type, installments, value — feeds the chi-square test against order status.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg></div>
+        <p class="table-name">Reviews</p>
+        <p>Score, title, comment, response timestamps — the satisfaction signal for the pipeline.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M3 15h18"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></div>
+        <p class="table-name">Products</p>
+        <p>Category and physical attributes like weight and dimensions — basis for the category ANOVA.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l6-18 6 18M6 15h6"/><circle cx="18" cy="7" r="3"/></svg></div>
+        <p class="table-name">Sellers</p>
+        <p>Seller ID and location — joined against order items for revenue, count, and rating.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+        <p class="table-name">Geolocation</p>
+        <p>ZIP-prefix latitude/longitude — powers delivery-by-location on the dashboard.</p>
+      </div>
+      <div class="card">
+        <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg></div>
+        <p class="table-name">Category translation</p>
+        <p>Maps raw category codes to readable names for clean charts and tests.</p>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section id="pipeline" class="reveal">
+    <div class="eyebrow"><i class="dot"></i>03 · THE PIPELINE</div>
+    <h2>Eleven stops from raw CSV to insight</h2>
+    <p class="lede">Tap any stop to see what actually happens there. The trail fills in green as you move down the page.</p>
+
+    <div class="timeline" id="timeline">
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4l1 12h9l1-8H7"/></svg></span>
+          <span class="stop-title">Define the business problem</span>
+          <span class="stop-tag">scoping</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Understand the business context, pin down key objectives, and write the exact questions the analysis needs to answer before opening a single file.
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M17 13v7M13 17h7"/></svg></span>
+          <span class="stop-title">Map the data &amp; ER diagram</span>
+          <span class="stop-tag">structure</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Walk all 9 tables, catalogue columns and data types, mark primary/foreign keys, and trace relationships into a data dictionary and ER diagram.
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></span>
+          <span class="stop-title">Receive the raw shipment</span>
+          <span class="stop-tag">pandas</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Load every CSV with Pandas and check shape, columns, and dtypes so the true structure of each table is confirmed, not assumed.
+          <ul>
+            <li><span class="mono">df.shape</span>, <span class="mono">df.dtypes</span>, <span class="mono">df.head()</span> on all 9 tables</li>
+            <li>Confirm row counts match expectations across joined tables</li>
+            <li>Note which columns are dates, IDs, categories, or numeric measures</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.4-4.4"/></svg></span>
+          <span class="stop-title">Inspect for damage</span>
+          <span class="stop-tag">data quality</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          <ul>
+            <li>Missing values &amp; duplicate rows</li>
+            <li>Incorrect data types</li>
+            <li>Inconsistent or invalid values, outliers</li>
+            <li>Primary-key uniqueness checks</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14 6l4 4"/></svg></span>
+          <span class="stop-title">Clean &amp; repack</span>
+          <span class="stop-tag">preprocessing</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Handle missing values, drop duplicates, correct data types, format date/time fields, standardize categorical values, resolve invalid records, and rename columns for clarity.
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg></span>
+          <span class="stop-title">Warehouse it in SQL</span>
+          <span class="stop-tag">storage</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Create the database and tables from the ER diagram, load the cleaned data, apply primary/foreign key constraints, then verify everything landed correctly.
+          <ul>
+            <li><span class="mono">CREATE TABLE</span> statements matching the ER diagram</li>
+            <li>Bulk-load cleaned DataFrames into SQL</li>
+            <li>Enforce keys to catch orphaned rows</li>
+            <li>Row-count and spot-check queries to confirm the load</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>
+          <span class="stop-title">Engineer the manifest</span>
+          <span class="stop-tag">feature engineering</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          <ul>
+            <li>Total order value, delivery days &amp; delay</li>
+            <li>Customer order count, total spend, avg. order value</li>
+            <li>Seller revenue &amp; order count</li>
+            <li>Repeat-customer indicator</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+          <span class="stop-title">Explore the contents</span>
+          <span class="stop-tag">EDA</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Pull cleaned data back from SQL into Python and run univariate, bivariate, and multivariate analysis alongside trend, correlation, and distribution checks.
+          <ul>
+            <li><b>Univariate</b> — distributions of order value, delivery time, review score</li>
+            <li><b>Bivariate</b> — delivery delay vs. review score, category vs. order value</li>
+            <li><b>Multivariate</b> — combined effect of category, location, and delay</li>
+            <li><b>Trend &amp; correlation</b> — monthly revenue trend, correlation heatmap</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4l4 9a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l4-9z"/><path d="M8 13h8"/></svg></span>
+          <span class="stop-title">Run quality control</span>
+          <span class="stop-tag">hypothesis testing</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Three formal tests — see the cards below — each following: hypothesis → test selection → assumption checks → p-value → decision → business insight.
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <span class="stop-title">Track it live</span>
+          <span class="stop-tag">SQL + Streamlit</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          An interactive Streamlit dashboard sits directly on the SQL database, answering business questions live with joins, CTEs, window functions, and aggregations.
+        </div></div>
+      </div>
+
+      <div class="stop" data-open="false">
+        <button class="stop-head" aria-expanded="false">
+          <span class="stop-num"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>
+          <span class="stop-title">Deliver the insight</span>
+          <span class="stop-tag">business impact</span>
+          <span class="chevron"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="stop-body"><div class="stop-body-inner">
+          Every major finding is written up the same way: Observation → Interpretation → Business Impact — see the chain further down this page.
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="stats" class="reveal">
+    <div class="eyebrow"><i class="dot"></i>04 · QUALITY CONTROL</div>
+    <h2>Three hypotheses, three verdicts</h2>
+    <p class="lede">Every test follows the same discipline: define the hypothesis, pick the right test, check assumptions, calculate the p-value, decide, then translate it into something the business can act on.</p>
+
+    <div class="grid-3">
+      <div class="qc-card">
+        <span class="qc-badge">T-TEST</span>
+        <h3>Delivery vs. satisfaction</h3>
+        <p class="qc-q">Do delayed orders receive significantly lower review scores than on-time ones?</p>
+        <div class="qc-meta">
+          <div><b>H0</b> — Mean score equal for on-time and delayed orders</div>
+          <div><b>H1</b> — Mean score is lower for delayed orders</div>
+          <div><b>Method</b> — Independent two-sample t-test</div>
+          <div><b>Assumptions</b> — Independence, approx. normality, variance checked via Levene's test</div>
+          <div><b>Rule</b> — Reject H0 if p &lt; 0.05</div>
+        </div>
+      </div>
+      <div class="qc-card">
+        <span class="qc-badge">ANOVA</span>
+        <h3>Category vs. spending</h3>
+        <p class="qc-q">Does average order value differ significantly across product categories?</p>
+        <div class="qc-meta">
+          <div><b>H0</b> — All category means are equal</div>
+          <div><b>H1</b> — At least one category mean differs</div>
+          <div><b>Method</b> — One-way ANOVA</div>
+          <div><b>Assumptions</b> — Independence, normal residuals, homogeneity of variance</div>
+          <div><b>Rule</b> — Reject H0 if p &lt; 0.05, then Tukey HSD post-hoc</div>
+        </div>
+      </div>
+      <div class="qc-card">
+        <span class="qc-badge">CHI-SQUARE</span>
+        <h3>Payment vs. order status</h3>
+        <p class="qc-q">Is there an association between payment method and order status?</p>
+        <div class="qc-meta">
+          <div><b>H0</b> — Payment method and status are independent</div>
+          <div><b>H1</b> — Payment method and status are associated</div>
+          <div><b>Method</b> — Chi-square test of independence</div>
+          <div><b>Assumptions</b> — Independent observations, expected counts ≥ 5</div>
+          <div><b>Rule</b> — Reject H0 if p &lt; 0.05</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashboard" class="reveal">
+    <div class="eyebrow"><i class="dot"></i>05 · FINAL STOP</div>
+    <h2>The Streamlit dashboard</h2>
+    <p class="lede">Six report sections, each querying the SQL warehouse directly.</p>
+
+    <div class="grid-3" id="scan-grid">
+      <div class="scan-tile"><div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i></div>
+        <h4>Business overview</h4>
+        <ul><li>Total revenue &amp; orders</li><li>Total customers &amp; sellers</li><li>Avg. order value &amp; review score</li></ul>
+      </div>
+      <div class="scan-tile"><div class="bars"><i style="height:60%"></i><i style="height:85%"></i><i style="height:35%"></i><i style="height:65%"></i></div>
+        <h4>Sales analysis</h4>
+        <ul><li>Monthly revenue trend</li><li>Revenue by category</li><li>Top products &amp; locations</li></ul>
+      </div>
+      <div class="scan-tile"><div class="bars"><i style="height:50%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:45%"></i></div>
+        <h4>Customer analysis</h4>
+        <ul><li>Distribution &amp; spend</li><li>Repeat vs. new</li><li>Top customers</li></ul>
+      </div>
+      <div class="scan-tile"><div class="bars"><i style="height:70%"></i><i style="height:40%"></i><i style="height:90%"></i><i style="height:55%"></i></div>
+        <h4>Seller &amp; product</h4>
+        <ul><li>Top sellers &amp; revenue</li><li>Category performance</li><li>Seller ratings</li></ul>
+      </div>
+      <div class="scan-tile"><div class="bars"><i style="height:35%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:80%"></i></div>
+        <h4>Delivery analysis</h4>
+        <ul><li>Avg. delivery time</li><li>On-time vs. delayed</li><li>Delay vs. review score</li></ul>
+      </div>
+      <div class="scan-tile"><div class="bars"><i style="height:65%"></i><i style="height:45%"></i><i style="height:75%"></i><i style="height:30%"></i></div>
+        <h4>Customer experience</h4>
+        <ul><li>Score distribution</li><li>Reviews by category</li><li>Rating vs. delivery</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="insight" class="reveal">
+    <div class="eyebrow"><i class="dot"></i>06 · PROOF OF DELIVERY</div>
+    <h2>Turning a finding into a business insight</h2>
+    <p class="lede">Every major result carries through the same three-part chain before it counts as "done."</p>
+
+    <div class="chain">
+      <div class="chain-step">
+        <div class="icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h4>Observation</h4><p>What the data literally shows.</p>
+      </div>
+      <div class="chain-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      <div class="chain-step">
+        <div class="icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 2z"/></svg></div>
+        <h4>Interpretation</h4><p>Why that pattern is likely happening.</p>
+      </div>
+      <div class="chain-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+      <div class="chain-step">
+        <div class="icon-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v6h-6"/></svg></div>
+        <h4>Business impact</h4><p>What the company should do about it.</p>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <b>Example —</b> Delayed orders tend to receive lower review scores, indicating that delivery experience may meaningfully influence customer satisfaction.
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      Delivered
+    </span>
+    <div class="stack">
+      <span>Pandas</span><span>SQL</span><span>Streamlit</span><span>Hypothesis testing</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.stop-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var stop = btn.closest('.stop');
+      var body = stop.querySelector('.stop-body');
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.stop-head').forEach(function(other){
+        if(other !== btn){
+          other.setAttribute('aria-expanded','false');
+          other.closest('.stop').querySelector('.stop-body').style.maxHeight = null;
+        }
+      });
+      if(isOpen){
+        btn.setAttribute('aria-expanded','false');
+        body.style.maxHeight = null;
+      } else {
+        btn.setAttribute('aria-expanded','true');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+
+  var stops = document.querySelectorAll('.stop');
+  var stopObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.boundingClientRect.top < window.innerHeight * 0.6){
+        entry.target.classList.add('done');
+      } else if(entry.boundingClientRect.top > window.innerHeight * 0.6 && !entry.isIntersecting){
+        entry.target.classList.remove('done');
+      }
+    });
+  }, { threshold: 0, rootMargin: "0px 0px -20% 0px" });
+  stops.forEach(function(s){ stopObserver.observe(s); });
+
+  var timeline = document.getElementById('timeline');
+  function updateFill(){
+    if(!timeline) return;
+    var rect = timeline.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var total = rect.height;
+    var passed = Math.min(Math.max(vh * 0.6 - rect.top, 0), total);
+    var pct = total > 0 ? (passed / total) * 100 : 0;
+    timeline.style.setProperty('--fill', pct + '%');
+  }
+  window.addEventListener('scroll', function(){ requestAnimationFrame(updateFill); }, { passive:true });
+  window.addEventListener('resize', updateFill);
+  updateFill();
+
+  var revealEls = document.querySelectorAll('.reveal, .scan-tile');
+  var revealObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(function(el){ revealObserver.observe(el); });
+</script>
+
+</body>
+</html>
